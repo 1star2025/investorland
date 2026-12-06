@@ -2,7 +2,7 @@
 
 一个**单文件、完全离线**的公司年报看板。把腾讯二十余年的年报、中报、业绩会与公开表态，按时间轴整理成可以横向翻看的年份页，并配套可切换的三张财务报表、股东结构与手写标注工具。
 
-**在线访问：** https://USERNAME.github.io/tencent-annual-report/
+**在线访问：** https://1star2025.github.io/investorland/
 **直接下载：** [index.html](index.html) —— 双击即可打开，无需安装、无需联网、无任何外部依赖。
 
 ![年份页](screenshots/year-page.png)
@@ -71,8 +71,8 @@
 
 **方式三：自己部署**
 ```bash
-git clone https://github.com/USERNAME/tencent-annual-report.git
-cd tencent-annual-report
+git clone https://github.com/1star2025/investorland.git
+cd investorland
 # 直接双击 index.html，或起一个静态服务：
 python -m http.server 8000
 ```
