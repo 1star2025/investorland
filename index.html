@@ -318,6 +318,64 @@
     border:1.5px solid #c8444f;border-radius:13px/48%;padding:0 3px;
     -webkit-box-decoration-break:clone;box-decoration-break:clone;
   }
+  /* ---------- 批注 ---------- */
+  /* 被批注的文字：下方一条虚线，一眼看出这里挂了话 */
+  mark.mk-note{
+    background:transparent;color:inherit;
+    border-bottom:1px dashed rgba(27,79,224,.62);padding-bottom:1px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+  .note-pin{
+    display:inline-block;min-width:16px;height:16px;line-height:16px;padding:0 3px;
+    margin-left:3px;border-radius:8px;background:var(--accent);color:#fff;
+    font-family:var(--sans);font-size:10.5px;font-weight:700;text-align:center;
+    font-variant-numeric:tabular-nums;cursor:pointer;user-select:none;
+    position:relative;top:-4px;
+    box-shadow:0 0 0 0 rgba(27,79,224,0);transition:box-shadow .18s,background .18s;
+  }
+  .note-pin:hover{background:#0f3ec4;box-shadow:0 0 0 3px rgba(27,79,224,.14)}
+  .note-pin.open{box-shadow:0 0 0 3px rgba(27,79,224,.22)}
+  body.tool-clear .note-pin{outline:1px dashed rgba(200,68,79,.55);outline-offset:1px}
+  .note-pop{
+    position:fixed;z-index:78;width:min(330px,88vw);
+    background:var(--card);border:1px solid var(--line2);border-radius:5px;
+    box-shadow:0 20px 48px rgba(21,23,27,.2);padding:13px 15px 11px;display:none;
+  }
+  .note-pop.open{display:block}
+  .note-pop .np-h{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    margin-bottom:7px;font-size:calc(10.5px * var(--fs));letter-spacing:.14em;
+    color:var(--muted);font-weight:600;
+  }
+  .note-pop .np-time{letter-spacing:0;font-weight:400;opacity:.72}
+  .note-pop .np-t{
+    font-size:calc(14.3px * var(--fs));line-height:1.85;color:var(--ink2);
+    white-space:pre-wrap;word-break:break-word;max-height:38vh;overflow:auto;
+  }
+  .note-pop .np-t.empty{color:var(--muted);font-style:italic}
+  .note-pop textarea{
+    display:none;width:100%;min-height:92px;max-height:42vh;resize:vertical;
+    font-family:inherit;font-size:calc(14.3px * var(--fs));line-height:1.8;color:var(--ink);
+    background:#fffefb;border:1px solid var(--line2);border-radius:3px;padding:8px 10px;outline:none;
+  }
+  .note-pop textarea:focus{border-color:rgba(27,79,224,.6)}
+  .note-pop.editing .np-t{display:none}
+  .note-pop.editing textarea{display:block}
+  .note-pop .np-b{display:flex;gap:7px;justify-content:flex-end;margin-top:10px}
+  .note-pop .np-b button{
+    appearance:none;background:transparent;border:1px solid var(--line2);border-radius:3px;
+    font-family:inherit;font-size:calc(12.1px * var(--fs));color:var(--ink2);
+    padding:4px 11px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+  }
+  .note-pop .np-b button:hover{background:rgba(10,11,13,.05)}
+  .note-pop .np-b button.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .note-pop .np-b button.primary:hover{background:#252a31}
+  .note-pop .np-b button.danger{color:#cf3b45;border-color:rgba(207,59,69,.32)}
+  .note-pop .np-b button.danger:hover{background:rgba(207,59,69,.07)}
+  .note-pop .np-b .save{display:none}
+  .note-pop.editing .np-b .save{display:inline-block}
+  .note-pop.editing .np-b .edit,.note-pop.editing .np-b .del{display:none}
+
   /* 清除模式：已有的标注加虚线框，提示可以直接点掉 */
   body.tool-clear mark.mk-hl,body.tool-clear mark.mk-circle{
     cursor:pointer;outline:1px dashed rgba(200,68,79,.55);outline-offset:1px;
@@ -421,6 +479,10 @@
   }
   @media (max-width:1000px){
     .annogroup kbd{display:none}
+    /* 加上「批注」之后按钮变多，这一档要再压一点才排得下 */
+    .annogroup button{padding:0 6px}
+    .btn{padding:6px 8px}
+    .tools{gap:4px}
   }
   @media (max-width:900px){
     .inner{padding:26px 22px 110px}
@@ -458,6 +520,14 @@
     .colorgroup .sw,.colorgroup .pick{width:16px;height:16px}
     .btn.arrow{width:30px}
   }
+  @media (max-width:860px){
+    /* 再窄一档：色块和按钮继续收，保证 820 左右仍能一排放完 */
+    .annogroup button{padding:0 5px}
+    .colorgroup{gap:2px;padding:0 2px}
+    .colorgroup .sw,.colorgroup .pick{width:14px;height:14px}
+    .tools{gap:3px}
+    .btn{padding:6px 6px}
+  }
 </style>
 </head>
 <body>
@@ -474,6 +544,7 @@
     <div class="annogroup" id="annoGroup" role="group" aria-label="标注工具">
       <button data-anno="hl" title="荧光笔（Q）：开启后选中文字即高亮；也可先选文字再点">荧光笔<kbd>Q</kbd></button>
       <button data-anno="circle" title="铅笔圈注（W）：开启后选中文字即圈注；也可先选文字再点">圈注<kbd>W</kbd></button>
+      <button data-anno="note" title="批注（F）：选中文字后点这里，文字下会出现虚线，边上多一个可点开的小标记，像 Word 一样写批注">批注<kbd>F</kbd></button>
       <button data-anno="draw" title="自由画笔（R）：开启后直接在页面上拖动绘制，按 Esc 退出">画笔<kbd>R</kbd></button>
       <button data-anno="erase" title="橡皮擦（E）：擦掉画笔画的线，按 Esc 退出">橡皮<kbd>E</kbd></button>
       <button data-anno="clear" title="清除（A）：点一下进入清除状态，之后选中文字即清掉上面的荧光笔与圈注；也可直接点标记">清除<kbd>A</kbd></button>
@@ -522,6 +593,18 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="note-pop" id="notePop" role="dialog" aria-label="批注">
+  <div class="np-h"><span class="np-idx">批注</span><span class="np-time"></span></div>
+  <div class="np-t"></div>
+  <textarea class="np-edit" placeholder="写点什么，Ctrl+Enter 保存"></textarea>
+  <div class="np-b">
+    <button class="del danger" data-act="del">删除</button>
+    <button class="edit" data-act="edit">编辑</button>
+    <button class="save primary" data-act="save">保存</button>
+    <button class="close" data-act="close">关闭</button>
+  </div>
+</div>
+
 <div class="sheet" id="sheet">
   <div class="sheet-card">
     <button class="btn close" id="sheetClose">关闭</button>
@@ -535,7 +618,9 @@
     <p><strong>财务数据。</strong>财务摘要、利润表、资产负债表、现金流量表、高管持股、主要股东与业务占比，均取自该年度年报原件（香港交易所披露易存档 PDF），繁体已转为简体。年报原单位早期为人民币千元、2016 年起为人民币百万元，本页一律折算为人民币亿元（原表数值 ÷ 100,000 或 ÷ 100），以便跨年比较；持股市值按当年最后一个交易日收盘价折算为亿港元。业务占比由各分部收入除以总收入计算；高管持股与主要股东按年报披露口径整理，未披露的年份留空。</p>
     <p><strong>关于中期报告。</strong>中期报告的主席报告通常比年报简短，因此"中期"条目多为半年报口径下的要点整理，用于呈现当年上半年的预期变化，而非逐字摘录。</p>
     <p><strong>关于电话会。</strong>业绩电话会为英文问答，中文为现场翻译或媒体转述，措辞可能与英文原话有差异；涉及数字的表述已与业绩公告交叉核对。</p>
-    <p><strong>标注与画笔。</strong>点「荧光笔」或「圈注」后，选中文字即自动做记号（也可以先选文字再点按钮）；点「画笔」后可以直接在整页上拖动书写，像在草稿纸上一样；「橡皮」擦掉笔画。工具栏左侧七个纯色小方块是常用色（黄、橙、粉、红、绿、蓝、紫），点一下荧光笔和画笔一起换到该色系：荧光笔用它的浅色，画笔用它的深色；最后那个彩虹小圆是调色盘，可以自己挑任意颜色。新颜色只作用于之后画的线和标的字，已经标好的保留原色。点「清除」会进入清除状态（按钮变黑）：此后选中哪段文字，段上的荧光笔和圈注都会被去掉，也可以直接点某处标记把它点掉；再点一次「清除」或按 Esc 退出。「清空」去掉本年全部标注和笔画。快捷键：Q 荧光笔、W 圈注、R 画笔、E 橡皮、A 清除、S 清空本年、D 或 Ctrl+Z 回撤上一步；1 / 2 为上一年 / 下一年；Esc 退出当前工具。「回撤」按年份逐步撤销标注、清除、画笔和清空操作。</p>
+    <p><strong>标注与画笔。</strong>点「荧光笔」或「圈注」后，选中文字即自动做记号（也可以先选文字再点按钮）；点「画笔」后可以直接在整页上拖动书写，像在草稿纸上一样；「橡皮」擦掉笔画。工具栏左侧七个纯色小方块是常用色（黄、橙、粉、红、绿、蓝、紫），点一下荧光笔和画笔一起换到该色系：荧光笔用它的浅色，画笔用它的深色；最后那个彩虹小圆是调色盘，可以自己挑任意颜色。新颜色只作用于之后画的线和标的字，已经标好的保留原色。点「清除」会进入清除状态（按钮变黑）：此后选中哪段文字，段上的荧光笔和圈注都会被去掉，也可以直接点某处标记把它点掉；再点一次「清除」或按 Esc 退出。「清空」去掉本年全部标注和笔画。</p>
+    <p><strong>批注。</strong>选中一段文字，点「批注」（或按 F），这段文字下方会出现一条虚线，右边多一个带编号的小圆点——就是 Word 那种批注锚点。「批注」是写给自己看的备注：点一下小圆点才展开内容，默认收起，再点一下或点别处就收回，不会把版面撑开。展开后可以「编辑」「删除」，写好按 Ctrl+Enter 或点「保存」。小圆点显示「＋」表示这条批注还是空的，点开就可以补写。批注和荧光笔、圈注可以叠在同一段文字上；「清除」状态下点小圆点同样能直接删掉这条批注，「回撤」也管用。</p>
+    <p><strong>快捷键：</strong>Q 荧光笔、W 圈注、F 批注、R 画笔、E 橡皮、A 清除、S 清空本年、D 或 Ctrl+Z 回撤上一步；1 / 2 为上一年 / 下一年；Esc 退出当前工具。批注卡片打开时，Esc 先收卡片。「回撤」按年份逐步撤销标注、批注、清除、画笔和清空操作。</p>
     <p><strong>标注保存在哪里。</strong>标注、笔画和选中的颜色都存在本机浏览器里，按年份分开存，关掉再打开、重启电脑都还在；同一浏览器、同一种打开方式（比如都用双击本地文件的方式）才会看到。换电脑、换浏览器、清理浏览器数据，或者换了一个网址打开，都会看不到原来的标注——这时用下面的备份：先「导出备份」存成一个小文件，到新环境打开本页后「导入备份」选回它即可。</p>
     <p class="bak-btns"><button class="btn" id="bkExport">导出备份</button><button class="btn" id="bkImport">导入备份</button><input type="file" id="bkFile" accept=".json,application/json" hidden></p>
     <p><strong>用途。</strong>本页用于研究管理层"预期口径"的演变，不构成任何投资建议。</p>
@@ -1427,6 +1512,8 @@ let lock = false;
 function go(n, instant){
   n = Math.max(0, Math.min(pages.length - 1, n));
   if (n === idx && !instant) return;
+  // 翻页时把打开的批注卡片收起来，免得它停在上一页的位置
+  if (window.__closeNotePop) window.__closeNotePop();
   idx = n;
   if (instant) deck.style.transition = 'none';
   deck.style.transform = 'translateX(' + (-idx * 100) + '%)';
@@ -1580,6 +1667,8 @@ document.addEventListener('click', e => {
   let tool = null;
   const inks = {};
   const undoStacks = {};
+  // 一处标注可能被拆成多个 <mark>（跨段、跨块），凡是要查「所有标记」的地方统一用这个选择器
+  const MARK_SEL = 'mark.mk-hl,mark.mk-circle,mark.mk-note';
 
   /* ---------- 颜色 ---------- */
   // 每个色块同时给出「荧光笔浅色」和「画笔墨色」，选一次两个都跟着换，互相配套
@@ -1667,6 +1756,7 @@ document.addEventListener('click', e => {
     }catch(err){}
   }
   function undo(){
+    if(window.__closeNotePop) window.__closeNotePop();
     const page = pages[idx];
     const y = page && page.dataset.year;
     if(!y) return say('当前页没有可回撤的操作');
@@ -1796,7 +1886,7 @@ document.addEventListener('click', e => {
     tool = mode;
     box.querySelectorAll('button[data-anno]').forEach(x => {
       const m = x.dataset.anno;
-      if(m === 'hl' || m === 'circle' || m === 'draw' || m === 'erase' || m === 'clear') x.classList.toggle('on', m === mode);
+      if(m === 'hl' || m === 'circle' || m === 'note' || m === 'draw' || m === 'erase' || m === 'clear') x.classList.toggle('on', m === mode);
     });
     document.body.classList.toggle('tool-clear', mode === 'clear');
     document.querySelectorAll('canvas.ink-layer').forEach(cv => cv.classList.toggle('active', mode === 'draw' || mode === 'erase'));
@@ -1809,7 +1899,7 @@ document.addEventListener('click', e => {
   window.__hotkey = function(k){
     if(k === 'undo'){ undo(); return; }
     const map = {
-      q:'hl', f:'hl', w:'circle', c:'circle', r:'draw', p:'draw',
+      q:'hl', f:'note', w:'circle', c:'circle', r:'draw', p:'draw',
       e:'erase', a:'clear', z:'clear', s:'clearAll', x:'clearAll', d:'undo'
     };
     const mode = map[k];
@@ -1873,11 +1963,11 @@ document.addEventListener('click', e => {
       return;
     }
     if(tool !== 'hl' && tool !== 'circle') return;
-    const before = Array.prototype.slice.call(savedPage.querySelectorAll('mark.mk-hl,mark.mk-circle'));
+    const before = Array.prototype.slice.call(savedPage.querySelectorAll(MARK_SEL));
     let n = 0;
     try { n = applyMark(savedRange, tool === 'hl' ? 'mk-hl' : 'mk-circle', savedPage); } catch(err){}
     if(n){
-      const after = Array.prototype.slice.call(savedPage.querySelectorAll('mark.mk-hl,mark.mk-circle'));
+      const after = Array.prototype.slice.call(savedPage.querySelectorAll(MARK_SEL));
       lastMarks = after.filter(m => before.indexOf(m) < 0);
     }
     try { window.getSelection().removeAllRanges(); } catch(err){}
@@ -1898,14 +1988,20 @@ document.addEventListener('click', e => {
     return Array.prototype.slice.call(page.querySelectorAll(ANNO_BLOCKS));
   }
   function hasMarks(html){
-    return /<mark class="mk-(hl|circle)"/.test(html);
+    return /<mark class="mk-(hl|circle|note)"/.test(html);
   }
   function savePage(page){
     try{
       const y = page.dataset.year;
       if(!y) return;
       const data = [];
-      annoBlocks(page).forEach((b, i) => { if(hasMarks(b.innerHTML)) data.push([i, b.innerHTML]); });
+      annoBlocks(page).forEach((b, i) => {
+        let html = b.innerHTML;
+        if(!hasMarks(html)) return;
+        // 「打开中」只是当下的交互状态，不该跟着存下去，否则重开时标记一直带着高亮圈
+        if(html.indexOf('note-pin open') >= 0) html = html.replace(/class="note-pin open"/g, 'class="note-pin"');
+        data.push([i, html]);
+      });
       if(data.length) localStorage.setItem('tl-anno-' + y, JSON.stringify({ v:2, b:data }));
       else localStorage.removeItem('tl-anno-' + y);
     }catch(err){
@@ -1960,7 +2056,7 @@ document.addEventListener('click', e => {
       override.forEach(m => { if(m.parentNode && page.contains(m)) marks.push(m); });
     } else {
       try{
-        page.querySelectorAll('mark.mk-hl,mark.mk-circle').forEach(m => {
+        page.querySelectorAll(MARK_SEL).forEach(m => {
           if(range && range.intersectsNode(m)) marks.push(m);
         });
       }catch(err){}
@@ -1970,6 +2066,11 @@ document.addEventListener('click', e => {
     let n = 0;
     marks.forEach(m => {
       if(!m.parentNode) return;
+      // 批注标记和它的编号是两条命，删文字时要把同一个 nid 的小标记一并带走
+      if(m.classList.contains('mk-note') && m.dataset.nid){
+        const pin = pinOf(page, m.dataset.nid);
+        if(pin) pin.remove();
+      }
       m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
       n++;
     });
@@ -1979,12 +2080,14 @@ document.addEventListener('click', e => {
   }
 
   function unwrapAll(page){
-    const marks = page.querySelectorAll('mark.mk-hl,mark.mk-circle');
+    const marks = page.querySelectorAll(MARK_SEL);
+    const pins = page.querySelectorAll('.note-pin');
     const y = page.dataset.year;
     const inkN = (inks[y] || []).length;
     if(!marks.length && !inkN) return 0;
     snapshotState(page);
     marks.forEach(m => m.parentNode.replaceChild(document.createTextNode(m.textContent), m));
+    pins.forEach(p => p.remove());
     page.querySelector('.inner').normalize();
     savePage(page);
     if(inkN){ inks[y] = []; saveInk(page); }
@@ -1992,6 +2095,204 @@ document.addEventListener('click', e => {
     if(cv) redraw(page);
     return marks.length + inkN;
   }
+
+  /* ---------- 批注：文字下画虚线，边上一个小标记，点开才显示内容 ---------- */
+  // 批注内容直接写在标记的 data-txt 上，跟着块 HTML 一起存，不需要另开一张表，
+  // 也就不会出现「文字回来了、内容没回来」的错位
+  const pop = document.getElementById('notePop');
+
+  function nextNid(){
+    return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  }
+  function pinOf(page, nid){
+    if(!page || !nid) return null;
+    try { return page.querySelector('.note-pin[data-nid="' + nid + '"]'); } catch(err){ return null; }
+  }
+  // 编号按页内出现顺序重排：中间删掉一条，后面的自动补位，不留空号
+  function renumberPins(page){
+    if(!page) return;
+    let i = 0;
+    const seen = {};
+    page.querySelectorAll('.note-pin').forEach(pin => {
+      const nid = pin.dataset.nid || ('x' + i);
+      if(!seen[nid]) seen[nid] = ++i;
+      const hasText = !!(pin.dataset.txt && pin.dataset.txt.trim());
+      pin.dataset.idx = seen[nid];
+      pin.textContent = hasText ? String(seen[nid]) : '＋';
+      pin.title = hasText ? '批注 ' + seen[nid] + ' · 点击查看' : '空批注 · 点击填写';
+    });
+  }
+  function addNote(range, page){
+    // snapshotState 由 applyMark 内部完成，这里不要再压一份，否则一次改动要按两下回撤
+    const before = Array.prototype.slice.call(page.querySelectorAll(MARK_SEL));
+    let n = 0;
+    try { n = applyMark(range, 'mk-note', page); } catch(err){}
+    if(!n) return null;
+    const after = Array.prototype.slice.call(page.querySelectorAll(MARK_SEL));
+    const fresh = after.filter(m => before.indexOf(m) < 0 && m.classList.contains('mk-note'));
+    if(!fresh.length) return null;
+    const nid = nextNid();
+    fresh.forEach(m => { m.dataset.nid = nid; });
+    const last = fresh[fresh.length - 1];
+    const pin = document.createElement('span');
+    pin.className = 'note-pin';
+    pin.dataset.nid = nid;
+    pin.dataset.txt = '';
+    pin.setAttribute('contenteditable', 'false');
+    pin.textContent = '＋';
+    if(last.parentNode) last.parentNode.insertBefore(pin, last.nextSibling);
+    renumberPins(page);
+    savePage(page);
+    return pin;
+  }
+  function noteAt(range, page){
+    let hit = null;
+    try{
+      page.querySelectorAll('mark.mk-note').forEach(m => {
+        if(hit) return;
+        try { if(range.intersectsNode(m)) hit = m; } catch(err){}
+      });
+    }catch(err){}
+    return hit ? pinOf(page, hit.dataset.nid) : null;
+  }
+  function deleteNote(pin){
+    const page = pin && pin.closest ? pin.closest('.page') : null;
+    if(!page) return;
+    const nid = pin.dataset.nid;
+    snapshotState(page);
+    let n = 0;
+    page.querySelectorAll('mark.mk-note').forEach(m => {
+      if(!m.parentNode) return;
+      if(nid && m.dataset.nid === nid){
+        m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+        n++;
+      }
+    });
+    pin.remove();
+    try { page.querySelector('.inner').normalize(); } catch(err){}
+    renumberPins(page);
+    savePage(page);
+    if(popPin === pin) closePop();
+    say(n ? '已删除这条批注' : '已去掉批注标记');
+  }
+
+  let popPin = null;
+  function positionPop(pin){
+    const r = pin.getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    const pg = pin.closest ? pin.closest('.page') : null;
+    const inner = pg ? pg.querySelector('.inner') : null;
+    const ir = inner ? inner.getBoundingClientRect() : null;
+    // 优先放进右侧（或左侧）页边距，那是 Word 批注栏的位置；
+    // 页边距不够宽时贴着标记右侧展开，尽量少压正文
+    let left = Math.min(Math.max(10, r.right + 12), Math.max(10, window.innerWidth - w - 12));
+    let top = r.top - 8;
+    if(ir && ir.width){
+      const block = pin.closest ? pin.closest('.lede,.doc,.items,.signal,.orig-head,.fin-block') : null;
+      const br = block ? block.getBoundingClientRect() : ir;
+      const rightRoom = window.innerWidth - (br.right + 14);
+      const leftRoom = br.left - 14;
+      if(rightRoom >= w + 8){ left = br.right + 14; }
+      else if(leftRoom >= w + 8 && r.left < br.left + br.width / 2){ left = br.left - 14 - w; }
+    }
+    if(top + h > window.innerHeight - 74) top = window.innerHeight - 74 - h;
+    if(top < 12) top = 12;
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+  function openPop(pin, editing){
+    if(!pop || !pin) return;
+    popPin = pin;
+    const txt = (pin.dataset.txt || '').trim();
+    pop.querySelector('.np-idx').textContent = '批注 ' + (pin.dataset.idx || '');
+    pop.querySelector('.np-time').textContent = pin.dataset.at || '';
+    const body = pop.querySelector('.np-t');
+    body.textContent = txt || '还没写内容';
+    body.classList.toggle('empty', !txt);
+    pop.querySelector('.np-edit').value = txt;
+    pop.classList.toggle('editing', !!editing);
+    pop.classList.add('open');
+    pin.classList.add('open');
+    positionPop(pin);
+    if(editing){
+      const ta = pop.querySelector('.np-edit');
+      ta.focus();
+      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch(err){}
+    }
+  }
+  function closePop(){
+    if(!pop) return;
+    pop.classList.remove('open', 'editing');
+    if(popPin) popPin.classList.remove('open');
+    popPin = null;
+  }
+  function savePop(){
+    if(!popPin) return;
+    const pin = popPin;
+    const page = pin.closest('.page');
+    const v = pop.querySelector('.np-edit').value.replace(/\s+$/, '');
+    const had = !!(pin.dataset.txt || '').trim();
+    // 新批注一个字都没写就保存，等于放弃：直接撤掉，不留空标记
+    if(!v && !had){ deleteNote(pin); say('没写内容，已取消这条批注'); return; }
+    if(page) snapshotState(page);
+    pin.dataset.txt = v;
+    pin.dataset.at = new Date().toISOString().slice(0, 10);
+    if(page){ renumberPins(page); savePage(page); }
+    openPop(pin, false);
+    say(v ? '批注已保存' : '批注已清空，标记保留');
+  }
+  window.__closeNotePop = closePop;
+
+  // 点标记：收起 → 打开；清除状态下点标记 = 删掉这条批注
+  document.addEventListener('click', e => {
+    const pin = e.target && e.target.closest ? e.target.closest('.note-pin') : null;
+    if(!pin) return;
+    e.preventDefault(); e.stopPropagation();
+    if(tool === 'clear'){ deleteNote(pin); return; }
+    if(popPin === pin && pop && pop.classList.contains('open')){ closePop(); return; }
+    openPop(pin, false);
+  });
+  if(pop){
+    pop.addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]');
+      if(!b) return;
+      const act = b.dataset.act;
+      if(act === 'close') closePop();
+      else if(act === 'del'){ if(popPin) deleteNote(popPin); }
+      else if(act === 'save') savePop();
+      else if(act === 'edit'){
+        if(!popPin) return;
+        pop.classList.add('editing');
+        const ta = pop.querySelector('.np-edit');
+        ta.focus();
+        try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch(err){}
+      }
+    });
+    // 输入框里的按键不要冒泡给翻页 / 快捷键
+    pop.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if(e.key === 'Escape'){ closePop(); }
+      else if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); savePop(); }
+      else if(e.key === 'Enter' && !e.shiftKey && e.target.tagName !== 'TEXTAREA'){ savePop(); }
+    });
+  }
+  // 点到卡片外面就收起
+  document.addEventListener('pointerdown', e => {
+    if(!pop || !pop.classList.contains('open')) return;
+    if(pop.contains(e.target)) return;
+    if(e.target.closest && e.target.closest('.note-pin')) return;
+    closePop();
+  }, true);
+  // Esc 先收卡片，再谈退出工具
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && pop && pop.classList.contains('open')){
+      e.stopPropagation();
+      closePop();
+    }
+  }, true);
+  // 页面滚动、切换年份、改窗口大小时卡片会漂，直接收起来更省事
+  window.addEventListener('scroll', () => { if(pop && pop.classList.contains('open')) closePop(); }, true);
+  window.addEventListener('resize', () => { if(pop && pop.classList.contains('open')) closePop(); });
 
   // 按住工具按钮时不让浏览器清掉已选中的文字
   box.addEventListener('mousedown', e => e.preventDefault());
@@ -2010,6 +2311,34 @@ document.addEventListener('click', e => {
     }
 
     if(mode === 'undo'){ undo(); return; }
+
+    if(mode === 'note'){
+      // 批注是一次性动作：选中 → 点按钮或按 F → 立刻建标记并进入输入状态
+      snapshot();
+      const r = liveRangeFor(page);
+      if(!r || r.collapsed){
+        setTool(null);
+        say('先选中要批注的文字，再点「批注」或按 F');
+        return;
+      }
+      const existing = noteAt(r, page);
+      setTool(null);
+      if(existing){
+        openPop(existing, false);
+        say('这段文字已经有批注了，已帮你打开');
+        return;
+      }
+      const pin = addNote(r, page);
+      try { window.getSelection().removeAllRanges(); } catch(err){}
+      savedRange = null;
+      if(pin){
+        openPop(pin, true);
+        say('写好批注，Ctrl+Enter 或点保存');
+      } else {
+        say('批注没建成，请重新选中文字再试');
+      }
+      return;
+    }
 
     if(mode === 'clearAll'){
       if(!page || !page.dataset.year) return say('当前页没有可清空的标注');
@@ -2040,11 +2369,11 @@ document.addEventListener('click', e => {
       say('先选中要标注的文字，再按快捷键或点按钮');
       return;
     }
-    const before = Array.prototype.slice.call(savedPage.querySelectorAll('mark.mk-hl,mark.mk-circle'));
+    const before = Array.prototype.slice.call(savedPage.querySelectorAll(MARK_SEL));
     let n = 0;
     try { n = applyMark(savedRange, mode === 'hl' ? 'mk-hl' : 'mk-circle', savedPage); } catch(err){}
     if(n){
-      const after = Array.prototype.slice.call(savedPage.querySelectorAll('mark.mk-hl,mark.mk-circle'));
+      const after = Array.prototype.slice.call(savedPage.querySelectorAll(MARK_SEL));
       lastMarks = after.filter(m => before.indexOf(m) < 0);
     }
     setTool(mode);
@@ -2056,7 +2385,7 @@ document.addEventListener('click', e => {
   // 清除模式下直接点已有的标记（荧光笔 / 圈注）即可点掉
   document.addEventListener('click', e => {
     if(tool !== 'clear') return;
-    const m = e.target && e.target.closest ? e.target.closest('mark.mk-hl,mark.mk-circle') : null;
+    const m = e.target && e.target.closest ? e.target.closest(MARK_SEL) : null;
     if(!m) return;
     e.preventDefault(); e.stopPropagation();
     const page = m.closest('.page') || pages[idx];
@@ -2080,7 +2409,7 @@ document.addEventListener('click', e => {
           data.b.forEach(pair => {
             if(!Array.isArray(pair)) return;
             const i = pair[0], html = pair[1];
-            if(typeof i === 'number' && blocks[i] && typeof html === 'string' && /<mark class="mk-(hl|circle)"/.test(html)){
+            if(typeof i === 'number' && blocks[i] && typeof html === 'string' && /<mark class="mk-(hl|circle|note)"/.test(html)){
               blocks[i].innerHTML = html;
             }
           });
@@ -2089,11 +2418,12 @@ document.addEventListener('click', e => {
           const tmp = document.createElement('div');
           tmp.innerHTML = raw;
           Array.prototype.forEach.call(tmp.querySelectorAll('.lede,.items,.signal,.orig-head,.doc,.orig-src,.fin-block'), (b, i) => {
-            if(blocks[i] && /<mark class="mk-(hl|circle)"/.test(b.innerHTML)) blocks[i].innerHTML = b.innerHTML;
+            if(blocks[i] && /<mark class="mk-(hl|circle|note)"/.test(b.innerHTML)) blocks[i].innerHTML = b.innerHTML;
           });
         }
       }
       page.querySelectorAll('canvas.ink-layer').forEach(cv => { delete cv.dataset.bound; });
+      page.querySelectorAll('.note-pin.open').forEach(p => p.classList.remove('open'));
       const box = page.querySelector('.fin');
       if(!box) return;
       const id = localStorage.getItem('tl-fin-' + y) || 'sum';
