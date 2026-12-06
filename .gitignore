@@ -1,0 +1,18 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 临时与备份
+*.log
+*.bak
+_tmp/
+_screens/
+
+# 标注备份（本地个人数据，不要提交）
+*标注备份*.json
